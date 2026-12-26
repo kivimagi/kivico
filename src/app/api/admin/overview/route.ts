@@ -24,9 +24,11 @@ export async function GET(request: Request) {
         path_count: number;
         payment_mode: string | null;
         created_at: string;
+        width: number;
+        height: number;
       }>(
         `select j.id, u.email, j.original_filename, j.status, j.amount_cents,
-                j.path_count, j.payment_mode, j.created_at
+                j.path_count, j.payment_mode, j.created_at, j.width, j.height
          from jobs j
          join users u on u.id = j.user_id
          order by j.created_at desc

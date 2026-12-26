@@ -22,7 +22,7 @@ function building(): boolean {
   );
 }
 
-function useSqlite(): boolean {
+function sqliteEnabled(): boolean {
   return databaseUrl === "" && dataDir() !== "" && !building();
 }
 
@@ -35,7 +35,7 @@ export async function sql<T = Record<string, unknown>>(
     cache.dbPool ??= new pg.Pool({ connectionString: databaseUrl, max: 5 });
     return (await cache.dbPool.query(text, params)).rows as T[];
   }
-  if (useSqlite()) {
+  if (sqliteEnabled()) {
     const db = sqlite();
     const converted = toSqlite(text);
     const values = params.map(sqliteValue);
@@ -61,7 +61,7 @@ async function ready(): Promise<void> {
         "DATABASE_URL is not set: declare the database in cursor-app.json and publish again",
       );
     }
-    if (useSqlite()) {
+    if (sqliteEnabled()) {
       sqlite();
       return;
     }

@@ -3,7 +3,10 @@ import { asBuffer, sql } from "@/lib/db";
 import { diskStorageEnabled, readJobFile, writeJobFile } from "@/lib/storage";
 import { newId } from "@/lib/ids";
 import type { VectorSettings } from "@/lib/settings";
+import { canDownloadPaidFile, jobUnlocked } from "@/lib/job-access";
 import type { VectorOutputs } from "@/lib/vectorize";
+
+export { canDownloadPaidFile, jobUnlocked };
 
 export type JobStatus = "preview" | "paid" | "failed";
 
@@ -183,7 +186,19 @@ function safeName(filename: string, fallbackExt: string): string {
   return base || `upload.${fallbackExt}`;
 }
 
-export function publicJob(job: JobRecord) {
+export async function getJobCustomerEmail(jobId: string): Promise<string | null> {
+  const rows = await sql<{ email: string }>(
+    `select u.email
+     from jobs j
+     join users u on u.id = j.user_id
+     where j.id = $1`,
+    [jobId],
+  );
+  return rows[0]?.email ?? null;
+}
+
+export function publicJob(job: JobRecord, options?: { adminTestMode?: boolean }) {
+  const adminTestMode = Boolean(options?.adminTestMode);
   return {
     id: job.id,
     originalFilename: job.original_filename,
@@ -196,6 +211,7 @@ export function publicJob(job: JobRecord) {
     height: job.height,
     createdAt: job.created_at,
     paidAt: job.paid_at,
-    locked: job.status !== "paid",
+    locked: !jobUnlocked(job.status, adminTestMode),
+    adminTestMode: adminTestMode && job.status !== "paid",
   };
 }

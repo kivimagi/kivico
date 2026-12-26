@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { site, formatUsd } from "@config/site";
+import { TraceCompare } from "@/components/TraceCompare";
 
 type Job = {
   id: string;
@@ -10,6 +11,7 @@ type Job = {
   pathCount: number;
   amountCents: number;
   locked: boolean;
+  adminTestMode?: boolean;
   createdAt: string;
   settings: {
     colorMode: string;
@@ -34,10 +36,10 @@ export function Portal() {
   const [colorCount, setColorCount] = useState(16);
   const [detail, setDetail] = useState(2);
   const [removeBackground, setRemoveBackground] = useState(false);
-  const [zoom, setZoom] = useState(1);
   const [svgMarkup, setSvgMarkup] = useState("");
   const [demoCheckout, setDemoCheckout] = useState(false);
   const [stripeReady, setStripeReady] = useState(false);
+  const [adminTestMode, setAdminTestMode] = useState(false);
 
   const selectedName = file?.name ?? "No file selected";
 
@@ -85,9 +87,11 @@ export function Portal() {
     const meData = (await me.json()) as {
       demoCheckout: boolean;
       stripeConfigured: boolean;
+      adminTestMode?: boolean;
     };
     setDemoCheckout(meData.demoCheckout);
     setStripeReady(meData.stripeConfigured);
+    setAdminTestMode(Boolean(meData.adminTestMode));
     const response = await fetch("/api/jobs");
     if (!response.ok) {
       window.location.href = "/login";
@@ -139,9 +143,8 @@ export function Portal() {
   const originalSrc = active
     ? `/api/jobs/${active.id}/file/original`
     : previewUrl;
-  const vectorSrc = active
-    ? `/api/jobs/${active.id}/file/${active.locked ? "preview_png" : "png"}`
-    : "";
+  const unlocked = Boolean(active && !active.locked);
+  const adminFree = Boolean(adminTestMode || active?.adminTestMode);
 
   const pathHint = useMemo(() => {
     if (!svgMarkup) return "";
@@ -154,6 +157,11 @@ export function Portal() {
       <aside className="panel">
         <p className="eyebrow">New graphic</p>
         <h2 style={{ fontSize: "2rem" }}>Upload and trace</h2>
+        {adminFree ? (
+          <p className="note" style={{ marginBottom: 14 }}>
+            Admin Test Mode — Free Downloads
+          </p>
+        ) : null}
         <div
           className={`dropzone ${drag ? "active" : ""}`}
           onDragOver={(event) => {
@@ -245,7 +253,7 @@ export function Portal() {
               type="button"
               onClick={() => setActive(job)}
             >
-              {job.originalFilename} · {job.status === "paid" ? "Paid" : "Preview"}
+              {job.originalFilename} · {job.status === "paid" ? "Paid" : job.adminTestMode ? "Admin test" : "Preview"}
             </button>
           ))}
         </div>
@@ -256,56 +264,43 @@ export function Portal() {
         <h2 style={{ fontSize: "2rem" }}>
           {active ? active.originalFilename : "Preview a trace"}
         </h2>
-        <div className="hero-actions">
-          <button className="btn btn-ghost" type="button" onClick={() => setZoom((value) => Math.max(1, value - 0.25))}>
-            Zoom out
-          </button>
-          <button className="btn btn-ghost" type="button" onClick={() => setZoom((value) => Math.min(3, value + 0.25))}>
-            Zoom in
-          </button>
-          <span className="muted">{Math.round(zoom * 100)}%</span>
-          {pathHint ? <span className="chip">{pathHint}</span> : null}
-        </div>
-        <div className="compare-grid" style={{ marginTop: 16 }}>
-          <figure>
-            <figcaption className="muted">Original raster</figcaption>
-            <div className="zoom-stage">
-              {originalSrc ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img
-                  src={originalSrc}
-                  alt="Original raster"
-                  style={{ transform: `scale(${zoom})`, transformOrigin: "center" }}
-                />
-              ) : (
-                <p className="muted" style={{ padding: 18 }}>Upload an image to begin.</p>
-              )}
-            </div>
-          </figure>
-          <figure>
-            <figcaption className="muted">
-              {active?.locked ? "Watermarked vector preview" : "Vectorized SVG"}
-            </figcaption>
-            <div className="zoom-stage">
-              {svgMarkup ? (
-                <div
-                  className="zoom-inner"
-                  style={{ transform: `scale(${zoom})` }}
-                  dangerouslySetInnerHTML={{ __html: svgMarkup }}
-                />
-              ) : vectorSrc ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src={vectorSrc} alt="Vector preview" />
-              ) : (
-                <p className="muted" style={{ padding: 18 }}>Trace a file to compare paths.</p>
-              )}
-            </div>
-          </figure>
+        {pathHint ? <p className="chip" style={{ display: "inline-block", marginTop: 12 }}>{pathHint}</p> : null}
+        <div style={{ marginTop: 16 }}>
+          <TraceCompare
+            originalSrc={originalSrc}
+            svgMarkup={svgMarkup}
+            vectorCaption={
+              active?.locked ? "Watermarked vector preview" : "Vectorized SVG"
+            }
+          />
         </div>
 
         {active ? (
           <div style={{ marginTop: 18 }}>
-            {active.locked ? (
+            {unlocked ? (
+              <>
+                <p className="muted">
+                  {adminFree && active.status !== "paid"
+                    ? "Admin Test Mode — Free Downloads. SVG, PDF, EPS, and PNG are unlocked for this session."
+                    : "Paid. Re-download these files anytime."}
+                </p>
+                <div className="downloads">
+                  {(["svg", "pdf", "eps", "png"] as const).map((kind) => (
+                    <a
+                      key={kind}
+                      className="btn"
+                      href={`/api/jobs/${active.id}/file/${kind}?download=1`}
+                    >
+                      Download {kind.toUpperCase()}
+                    </a>
+                  ))}
+                </div>
+                <details style={{ marginTop: 16 }}>
+                  <summary>Inspect SVG paths</summary>
+                  <pre style={{ whiteSpace: "pre-wrap", fontSize: 12 }}>{svgMarkup.slice(0, 1800)}</pre>
+                </details>
+              </>
+            ) : (
               <>
                 <p className="note">
                   Preview is locked. Pay {formatUsd(active.amountCents)} to unlock SVG, PDF, EPS, and PNG.
@@ -322,25 +317,6 @@ export function Portal() {
                 >
                   Pay {site.pricing.label} and unlock
                 </button>
-              </>
-            ) : (
-              <>
-                <p className="muted">Paid. Re-download these files anytime.</p>
-                <div className="downloads">
-                  {(["svg", "pdf", "eps", "png"] as const).map((kind) => (
-                    <a
-                      key={kind}
-                      className="btn"
-                      href={`/api/jobs/${active.id}/file/${kind}?download=1`}
-                    >
-                      Download {kind.toUpperCase()}
-                    </a>
-                  ))}
-                </div>
-                <details style={{ marginTop: 16 }}>
-                  <summary>Inspect SVG paths</summary>
-                  <pre style={{ whiteSpace: "pre-wrap", fontSize: 12 }}>{svgMarkup.slice(0, 1800)}</pre>
-                </details>
               </>
             )}
           </div>

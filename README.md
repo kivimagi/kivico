@@ -21,7 +21,9 @@ Local preview includes demo sign-in buttons. Those buttons are disabled after pu
 
 Local preview uses demo checkout when `STRIPE_SECRET_KEY` is unset. After publish, downloads stay locked until Stripe is connected and the customer pays. Set `STRIPE_SECRET_KEY` and `STRIPE_WEBHOOK_SECRET` for live Stripe Checkout. Point the webhook at `/api/webhooks/stripe`.
 
-After publish on Grok Build, `/admin` opens only for the signed-in app owner. On a standalone host such as Render, a signed-in customer whose email is listed in `ADMIN_EMAILS` can open `/admin`. Customer signup never grants admin access by itself.
+After publish on Grok Build, `/admin` opens for the signed-in app owner. A signed-in customer whose email is listed in `ADMIN_EMAILS` can also open `/admin`. Customer signup never grants admin access by itself.
+
+Admins can inspect any job in `/admin`, including unpaid traces, and download SVG, PDF, EPS, and PNG. Signed-in admins can also trace graphics in the portal and download those formats in Admin Test Mode without Stripe checkout. Regular customers still pay before raw files unlock.
 
 ## Render
 

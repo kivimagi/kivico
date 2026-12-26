@@ -5,7 +5,8 @@ import {
   requireTeamRole,
   type VerifiedIdentity,
 } from "../../cursor/identity";
-import { AuthError, getSessionUser, listedAdminEmail, requireAdmin } from "@/lib/auth";
+import { listedAdminEmail } from "@/lib/admin-emails";
+import { AuthError, getSessionUser, requireAdmin } from "@/lib/auth";
 
 /** Cursor user id of the app owner. Private-app admin is limited to this person. */
 const OWNER_USER_ID = 516926387;
@@ -15,6 +16,7 @@ function publishedApp(): boolean {
 }
 
 export async function requireOwnerAdmin(request: Request): Promise<void> {
+  if (await isAdminActor(request)) return;
   if (!publishedApp()) {
     await requireStandaloneAdmin();
     return;
@@ -41,6 +43,13 @@ export async function isOwnerAdmin(request?: Request): Promise<boolean> {
   } catch {
     return false;
   }
+}
+
+/** Owner identity, local demo admin, or a signed-in email listed in ADMIN_EMAILS. */
+export async function isAdminActor(request?: Request): Promise<boolean> {
+  if (await isOwnerAdmin(request)) return true;
+  const user = await getSessionUser();
+  return Boolean(user && (user.is_admin || listedAdminEmail(user.email)));
 }
 
 async function requireStandaloneAdmin(): Promise<void> {
