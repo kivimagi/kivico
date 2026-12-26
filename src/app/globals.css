@@ -478,7 +478,7 @@ input, select, textarea {
 .trace-view-outlines .trace-svg ellipse {
   fill: none !important;
   stroke: #111111 !important;
-  stroke-width: 1.35px !important;
+  stroke-width: 1.6px !important;
   stroke-linejoin: round;
   stroke-linecap: round;
   vector-effect: non-scaling-stroke;
@@ -490,9 +490,10 @@ input, select, textarea {
 .trace-view-filled-outlines .trace-svg circle,
 .trace-view-filled-outlines .trace-svg rect,
 .trace-view-filled-outlines .trace-svg ellipse {
-  stroke: rgba(17, 17, 17, 0.72) !important;
-  stroke-width: 0.9px !important;
+  stroke: #1f5c57 !important;
+  stroke-width: 1.35px !important;
   stroke-linejoin: round;
+  stroke-linecap: round;
   vector-effect: non-scaling-stroke;
   paint-order: fill stroke;
 }

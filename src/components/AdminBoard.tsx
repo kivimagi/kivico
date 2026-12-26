@@ -217,15 +217,10 @@ function TraceInspector({
               <div><dt>Created</dt><dd>{formatTime(job.createdAt)}</dd></div>
               <div><dt>Amount</dt><dd>{formatUsd(job.amountCents)}</dd></div>
             </dl>
-            <TraceCompare
-              originalSrc={`/api/jobs/${job.id}/file/original`}
-              svgMarkup={svgMarkup}
-              vectorCaption="Traced vector"
-            />
-            <p className="muted" style={{ marginTop: 16 }}>
+            <p className="muted">
               Admin downloads are available for paid and unpaid jobs.
             </p>
-            <div className="downloads" style={{ marginTop: 10 }}>
+            <div className="downloads" style={{ margin: "10px 0 16px" }}>
               {(["svg", "pdf", "eps", "png"] as const).map((kind) => (
                 <a
                   key={kind}
@@ -236,6 +231,11 @@ function TraceInspector({
                 </a>
               ))}
             </div>
+            <TraceCompare
+              originalSrc={`/api/jobs/${job.id}/file/original`}
+              svgMarkup={svgMarkup}
+              vectorCaption="Traced vector"
+            />
           </>
         ) : !error ? (
           <p className="muted">Loading original and traced paths…</p>
