@@ -409,6 +409,147 @@ input, select, textarea {
   transform-origin: center center;
 }
 
+.trace-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.trace-toggle {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.trace-toggle .btn {
+  padding: 8px 12px;
+  font-size: 0.9rem;
+}
+
+.trace-hint { margin: 10px 0 14px; }
+
+.pan-stage {
+  overflow: auto;
+  cursor: grab;
+  touch-action: none;
+  height: min(62vh, 520px);
+  aspect-ratio: auto;
+  display: block;
+  background:
+    linear-gradient(45deg, #f3f3f3 25%, transparent 25%) 0 0 / 16px 16px,
+    linear-gradient(-45deg, #f3f3f3 25%, transparent 25%) 0 0 / 16px 16px,
+    #fafafa;
+}
+
+.pan-stage:active { cursor: grabbing; }
+
+.pan-inner {
+  min-height: 100%;
+  display: grid;
+  place-items: center;
+}
+
+.pan-inner img,
+.trace-svg,
+.trace-svg svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-width: none;
+  object-fit: contain;
+  pointer-events: none;
+  user-select: none;
+}
+
+.trace-empty { padding: 18px; }
+
+.trace-view-outlines .trace-svg svg,
+.trace-view-outlines .trace-svg svg * {
+  fill: none !important;
+}
+
+.trace-view-outlines .trace-svg path,
+.trace-view-outlines .trace-svg polygon,
+.trace-view-outlines .trace-svg polyline,
+.trace-view-outlines .trace-svg circle,
+.trace-view-outlines .trace-svg rect,
+.trace-view-outlines .trace-svg ellipse {
+  fill: none !important;
+  stroke: #111111 !important;
+  stroke-width: 1.6px !important;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.trace-view-filled-outlines .trace-svg path,
+.trace-view-filled-outlines .trace-svg polygon,
+.trace-view-filled-outlines .trace-svg polyline,
+.trace-view-filled-outlines .trace-svg circle,
+.trace-view-filled-outlines .trace-svg rect,
+.trace-view-filled-outlines .trace-svg ellipse {
+  stroke: #1f5c57 !important;
+  stroke-width: 1.35px !important;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+  paint-order: fill stroke;
+}
+
+.admin-job-row { cursor: pointer; }
+.admin-job-row:hover { background: #fff7f2; }
+
+.inspector-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  background: rgba(20, 20, 20, 0.46);
+  padding: 24px 16px;
+  overflow: auto;
+}
+
+.inspector-panel {
+  width: min(1120px, 100%);
+  margin: 0 auto;
+  background: var(--card);
+}
+
+.inspector-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  align-items: flex-start;
+  margin-bottom: 16px;
+}
+
+.inspector-meta {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  margin: 0 0 18px;
+}
+
+.inspector-meta div {
+  border: 1px solid var(--line);
+  padding: 10px 12px;
+  background: white;
+}
+
+.inspector-meta dt {
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.inspector-meta dd {
+  margin: 4px 0 0;
+  font-weight: 650;
+  word-break: break-word;
+}
+
 .portal-grid,
 .portal-grid > * ,
 .panel,
@@ -441,7 +582,7 @@ th, td {
 }
 
 @media (max-width: 860px) {
-  .hero-grid, .steps, .uses, .soon, .price-grid, .compare-grid, .trust, .portal-grid, .admin-stats {
+  .hero-grid, .steps, .uses, .soon, .price-grid, .compare-grid, .trust, .portal-grid, .admin-stats, .inspector-meta {
     grid-template-columns: 1fr;
   }
   .nav { gap: 10px; font-size: 0.88rem; flex-wrap: wrap; justify-content: flex-end; }

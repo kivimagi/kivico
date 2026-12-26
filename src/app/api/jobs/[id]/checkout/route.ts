@@ -1,6 +1,7 @@
 import { requireUser } from "@/lib/auth";
 import { appOrigin, handleRouteError, jsonError } from "@/lib/http";
 import { attachStripeSession, getJob } from "@/lib/jobs";
+import { isAdminActor } from "@/lib/owner-admin";
 import {
   createCheckoutSession,
   demoCheckoutAllowed,
@@ -20,6 +21,12 @@ export async function POST(
     }
     if (job.status === "paid") {
       return Response.json({ alreadyPaid: true, redirect: `/dashboard?job=${job.id}` });
+    }
+    if (await isAdminActor(request)) {
+      return Response.json({
+        adminTestMode: true,
+        redirect: `/dashboard?job=${job.id}`,
+      });
     }
     if (!stripeConfigured()) {
       if (!demoCheckoutAllowed()) {

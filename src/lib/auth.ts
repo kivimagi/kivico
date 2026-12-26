@@ -3,7 +3,10 @@ import { cookies } from "next/headers";
 import { site } from "@config/site";
 import { sql } from "@/lib/db";
 import { newId, newToken } from "@/lib/ids";
+import { listedAdminEmail } from "@/lib/admin-emails";
 import { hashPassword, verifyPassword } from "@/lib/password";
+
+export { listedAdminEmail };
 
 export const SESSION_COOKIE = "kivico_session";
 
@@ -28,15 +31,6 @@ function cookieSecure(): boolean {
   const appUrl = process.env.APP_URL?.trim() ?? "";
   if (appUrl.startsWith("https://")) return true;
   return process.env.NODE_ENV === "production";
-}
-
-export function listedAdminEmail(email: string | undefined): boolean {
-  if (!email) return false;
-  const allowed = (process.env.ADMIN_EMAILS ?? "")
-    .split(",")
-    .map((value) => value.trim().toLowerCase())
-    .filter(Boolean);
-  return allowed.includes(email.trim().toLowerCase());
 }
 
 export async function createUser(input: {

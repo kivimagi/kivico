@@ -1,13 +1,13 @@
 import Link from "next/link";
 import { site } from "@config/site";
 import { getSessionUser } from "@/lib/auth";
-import { isOwnerAdmin } from "@/lib/owner-admin";
+import { isAdminActor } from "@/lib/owner-admin";
 import { BrandMark } from "@/components/BrandMark";
 import { LogoutButton } from "@/components/LogoutButton";
 
 export async function SiteHeader() {
   const user = await getSessionUser();
-  const showAdmin = await isOwnerAdmin();
+  const showAdmin = await isAdminActor();
   return (
     <header className="site-header">
       <div className="wrap">

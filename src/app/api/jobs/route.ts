@@ -6,16 +6,20 @@ import {
   listJobsForUser,
   publicJob,
 } from "@/lib/jobs";
+import { isAdminActor } from "@/lib/owner-admin";
 import { clientKey, rateLimit } from "@/lib/rate-limit";
 import { parseSettings } from "@/lib/settings";
 import { vectorizeRaster } from "@/lib/vectorize";
 import { site } from "@config/site";
 
-export async function GET() {
+export async function GET(request: Request) {
   try {
     const user = await requireUser();
+    const adminTestMode = await isAdminActor(request);
     const jobs = await listJobsForUser(user.id);
-    return Response.json({ jobs: jobs.map(publicJob) });
+    return Response.json({
+      jobs: jobs.map((job) => publicJob(job, { adminTestMode })),
+    });
   } catch (error) {
     return handleRouteError(error);
   }
@@ -24,10 +28,11 @@ export async function GET() {
 export async function POST(request: Request) {
   try {
     const user = await requireUser();
+    const adminTestMode = await isAdminActor(request);
     if (!rateLimit(clientKey(request, `trace:${user.id}`), 8, 60_000)) {
       return jsonError("Too many traces. Wait a minute and try again.", 429);
     }
-    if ((await countOpenPreviews(user.id)) >= 12) {
+    if (!adminTestMode && (await countOpenPreviews(user.id)) >= 12) {
       return jsonError("Pay or finish an open preview before tracing more files.", 429);
     }
 
@@ -53,7 +58,7 @@ export async function POST(request: Request) {
       outputs,
       settings,
     });
-    return Response.json({ job: publicJob(job) });
+    return Response.json({ job: publicJob(job, { adminTestMode }) });
   } catch (error) {
     return handleRouteError(error);
   }
