@@ -1,0 +1,899 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Order Up — Lunch Vote</title>
+<!-- Served by the Express backend in server.js. See README.md for setup. -->
+
+<!--
+  ADSENSE SETUP:
+  Auto ads are enabled via the script below using your publisher ID.
+  If you also want the two manual ad slots further down (top/bottom
+  banners) to show something specific rather than relying on auto
+  placement, create a "Display ad" unit in your AdSense dashboard for
+  each spot, then swap the placeholder <div class="ad-slot-inner">
+  for:
+       <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-3775022649735791"
+            data-ad-slot="YOUR_SLOT_ID" data-ad-format="auto" data-full-width-responsive="true"></ins>
+       <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+-->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3775022649735791"
+     crossorigin="anonymous"></script>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Special+Elite&family=JetBrains+Mono:wght@400;500;700&display=swap');
+
+:root {
+  --paper: #FAF7F0;
+  --paper-shadow: #E8E2D4;
+  --ink: #1E1B16;
+  --ink-soft: #6B6459;
+  --diner-red: #B3312C;
+  --mustard: #D69E44;
+  --line: #D8D0BF;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--ink);
+  background-image:
+    repeating-linear-gradient(45deg, rgba(255,255,255,0.02) 0px, rgba(255,255,255,0.02) 1px, transparent 1px, transparent 12px);
+  font-family: 'JetBrains Mono', monospace;
+  color: var(--ink);
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 48px 16px;
+}
+
+.wrap { width: 100%; max-width: 430px; }
+
+.marquee {
+  text-align: center;
+  color: var(--paper);
+  font-family: 'Special Elite', monospace;
+  font-size: 15px;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  margin-bottom: 18px;
+  opacity: 0.75;
+}
+.marquee span { color: var(--mustard); }
+
+.receipt {
+  background: var(--paper);
+  padding: 32px 28px 40px;
+  position: relative;
+  box-shadow: 0 20px 40px rgba(0,0,0,0.35);
+}
+
+.receipt::before {
+  content: '';
+  position: absolute;
+  top: -1px; left: 0; right: 0;
+  height: 12px;
+  background:
+    linear-gradient(-45deg, var(--ink) 25%, transparent 25%) 0 0 / 16px 16px repeat-x,
+    linear-gradient(45deg, var(--ink) 25%, transparent 25%) 0 0 / 16px 16px repeat-x;
+  transform: translateY(-12px);
+}
+.receipt::after {
+  content: '';
+  position: absolute;
+  bottom: -1px; left: 0; right: 0;
+  height: 12px;
+  background:
+    linear-gradient(-45deg, transparent 25%, var(--ink) 25%) 0 0 / 16px 16px repeat-x,
+    linear-gradient(45deg, transparent 25%, var(--ink) 25%) 0 0 / 16px 16px repeat-x;
+  transform: translateY(12px);
+}
+
+.title {
+  font-family: 'Special Elite', monospace;
+  font-size: 28px;
+  text-align: center;
+  letter-spacing: 1px;
+  margin: 0 0 2px;
+}
+.subtitle {
+  text-align: center;
+  font-size: 11px;
+  color: var(--ink-soft);
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  margin-bottom: 20px;
+}
+.dashed {
+  border: none;
+  border-top: 2px dashed var(--line);
+  margin: 20px 0;
+}
+
+label {
+  display: block;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  color: var(--ink-soft);
+  margin-bottom: 6px;
+}
+input[type="text"] {
+  width: 100%;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 15px;
+  padding: 10px 10px;
+  border: 2px solid var(--ink);
+  background: white;
+  color: var(--ink);
+  margin-bottom: 14px;
+  letter-spacing: 1px;
+}
+input[type="text"]:focus { outline: 2px solid var(--diner-red); outline-offset: 1px; }
+input[type="text"]::placeholder { color: #B8B0A0; }
+
+button {
+  font-family: 'JetBrains Mono', monospace;
+  font-weight: 700;
+  font-size: 13px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  padding: 12px 16px;
+  border: 2px solid var(--ink);
+  background: var(--ink);
+  color: var(--paper);
+  cursor: pointer;
+  width: 100%;
+  transition: transform 0.08s ease, background 0.15s ease;
+}
+button:hover { background: var(--diner-red); border-color: var(--diner-red); }
+button:active { transform: scale(0.98); }
+button.ghost { background: transparent; color: var(--ink); }
+button.ghost:hover { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+button.small { width: auto; padding: 9px 14px; font-size: 12px; }
+button:disabled { opacity: 0.4; cursor: not-allowed; }
+
+.row { display: flex; gap: 10px; }
+.row > * { flex: 1; }
+
+.tab-switch {
+  display: flex;
+  border: 2px solid var(--ink);
+  margin-bottom: 22px;
+}
+.tab-switch button {
+  border: none;
+  background: transparent;
+  color: var(--ink);
+  font-size: 12px;
+}
+.tab-switch button.active { background: var(--ink); color: var(--paper); }
+.tab-switch button:hover:not(.active) { background: var(--paper-shadow); color: var(--ink); }
+
+.error {
+  color: var(--diner-red);
+  font-size: 12px;
+  margin: -8px 0 14px;
+  letter-spacing: 0.5px;
+}
+
+.crew-name {
+  text-align: center;
+  font-family: 'Special Elite', monospace;
+  font-size: 22px;
+  margin: 4px 0 2px;
+}
+.code-display {
+  text-align: center;
+  font-family: 'Special Elite', monospace;
+  font-size: 30px;
+  letter-spacing: 8px;
+  color: var(--diner-red);
+  margin: 6px 0 2px;
+}
+.code-caption {
+  text-align: center;
+  font-size: 10px;
+  color: var(--ink-soft);
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  margin-bottom: 10px;
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 0;
+  border-bottom: 1px dotted var(--line);
+  gap: 10px;
+}
+.item-name { font-size: 14px; flex: 1; }
+.item-name .added-by { display: block; font-size: 10px; color: var(--ink-soft); text-transform: uppercase; letter-spacing: 1px; }
+.item-votes { font-size: 13px; color: var(--ink-soft); min-width: 34px; text-align: right; }
+.item-votes b { color: var(--ink); }
+.vote-btn { width: auto; padding: 7px 12px; font-size: 11px; }
+.vote-btn.voted { background: var(--mustard); border-color: var(--mustard); color: var(--ink); }
+
+.bar-track { height: 5px; background: var(--paper-shadow); margin-top: 5px; }
+.bar-fill { height: 100%; background: var(--diner-red); transition: width 0.4s ease; }
+
+.you-line {
+  font-size: 11px;
+  color: var(--ink-soft);
+  text-align: center;
+  margin-top: 18px;
+  letter-spacing: 0.5px;
+}
+.you-line b { color: var(--ink); }
+.you-line a { color: inherit; }
+
+.stamp {
+  border: 4px solid var(--diner-red);
+  color: var(--diner-red);
+  font-family: 'Special Elite', monospace;
+  font-size: 18px;
+  letter-spacing: 3px;
+  text-align: center;
+  padding: 14px 8px;
+  margin: 18px 0 8px;
+  transform: rotate(-3deg);
+  text-transform: uppercase;
+}
+.stamp .winner-name { display: block; font-size: 24px; margin-top: 4px; }
+
+.total-line {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  color: var(--ink-soft);
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  margin-top: 4px;
+}
+
+.copy-code {
+  font-size: 11px;
+  text-decoration: underline;
+  color: var(--ink-soft);
+  background: none;
+  border: none;
+  width: auto;
+  padding: 0;
+  cursor: pointer;
+  text-transform: none;
+  letter-spacing: 0;
+  display: block;
+  margin: -6px auto 18px;
+}
+.copy-code:hover { color: var(--diner-red); background: none; }
+
+.empty { text-align: center; color: var(--ink-soft); font-size: 12px; padding: 10px 0 4px; }
+
+.no-order {
+  text-align: center;
+  padding: 8px 0 16px;
+}
+.no-order p { color: var(--ink-soft); font-size: 12px; margin: 0 0 14px; }
+
+.history-toggle {
+  width: auto;
+  background: none;
+  border: none;
+  color: var(--ink-soft);
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: 11px;
+  text-decoration: underline;
+  padding: 0;
+  cursor: pointer;
+  display: block;
+  margin: 16px auto 0;
+}
+.history-toggle:hover { color: var(--diner-red); background: none; }
+.history-list { margin-top: 12px; }
+.history-item {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  color: var(--ink-soft);
+  padding: 5px 0;
+  border-bottom: 1px dotted var(--line);
+}
+.history-item b { color: var(--ink); }
+
+.ad-slot {
+  max-width: 430px;
+  margin: 0 auto 16px;
+  text-align: center;
+}
+.ad-slot .ad-label {
+  font-size: 9px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+  opacity: 0.5;
+  margin-bottom: 4px;
+}
+.ad-slot-inner {
+  background: rgba(255,255,255,0.04);
+  border: 1px dashed rgba(255,255,255,0.15);
+  min-height: 90px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: rgba(255,255,255,0.25);
+  font-size: 11px;
+  letter-spacing: 1px;
+}
+
+.site-footer {
+  text-align: center;
+  margin-top: 22px;
+  font-size: 11px;
+  color: rgba(255,255,255,0.4);
+  letter-spacing: 1px;
+}
+.site-footer a,
+.site-footer button.link-btn {
+  color: rgba(255,255,255,0.6);
+  text-decoration: underline;
+  background: none;
+  border: none;
+  cursor: pointer;
+  font: inherit;
+  font-size: inherit;
+  letter-spacing: inherit;
+  padding: 0;
+  width: auto;
+  display: inline;
+}
+.site-footer a:hover,
+.site-footer button.link-btn:hover { color: var(--mustard); background: none; }
+.site-footer .dot { margin: 0 8px; opacity: 0.5; }
+
+.hp-field {
+  position: absolute;
+  left: -9999px;
+  top: -9999px;
+  opacity: 0;
+  height: 0;
+  pointer-events: none;
+}
+
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.65);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  z-index: 1000;
+}
+.modal-card {
+  background: var(--paper);
+  max-width: 380px;
+  width: 100%;
+  padding: 30px 26px 26px;
+  position: relative;
+  box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+}
+.modal-close {
+  position: absolute;
+  top: 10px;
+  right: 12px;
+  background: none;
+  border: none;
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+  color: var(--ink-soft);
+  width: auto;
+  padding: 4px 6px;
+}
+.modal-close:hover { background: none; color: var(--diner-red); }
+.modal-title {
+  font-family: 'Special Elite', monospace;
+  font-size: 20px;
+  margin: 0 0 4px;
+}
+.modal-sub {
+  font-size: 11px;
+  color: var(--ink-soft);
+  margin-bottom: 18px;
+}
+textarea {
+  width: 100%;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 14px;
+  padding: 10px;
+  border: 2px solid var(--ink);
+  background: white;
+  color: var(--ink);
+  margin-bottom: 14px;
+  resize: vertical;
+  min-height: 90px;
+}
+textarea:focus { outline: 2px solid var(--diner-red); outline-offset: 1px; }
+.form-status {
+  font-size: 12px;
+  margin-top: 10px;
+  text-align: center;
+}
+.form-status.success { color: #3D7A4E; }
+.form-status.error { color: var(--diner-red); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <!-- Top ad slot: leaderboard-style banner. Once you have real AdSense
+       code, replace the placeholder div below with something like:
+       <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-YOUR_PUBLISHER_ID"
+            data-ad-slot="YOUR_SLOT_ID" data-ad-format="auto" data-full-width-responsive="true"></ins>
+       <script>(adsbygoogle = window.adsbygoogle || []).push({});</script> -->
+  <div class="ad-slot">
+    <div class="ad-label">Advertisement</div>
+    <div class="ad-slot-inner">Ad space — 728x90 or responsive</div>
+  </div>
+
+  <div class="marquee">☆ ☆ ☆ today's <span>special</span> ☆ ☆ ☆</div>
+  <div class="receipt" id="app"></div>
+
+  <!-- Bottom ad slot: same idea, medium rectangle works well here -->
+  <div class="ad-slot" style="margin-top:16px">
+    <div class="ad-label">Advertisement</div>
+    <div class="ad-slot-inner">Ad space — 300x250 or responsive</div>
+  </div>
+
+  <div class="site-footer">
+    <button class="link-btn" id="contactFooterBtn">Contact</button>
+    <span class="dot">·</span>
+    <a href="/lunchvotes/advertise">Advertise Here</a>
+  </div>
+</div>
+
+<div id="modalRoot"></div>
+
+<script>
+const app = document.getElementById('app');
+
+let state = {
+  screen: 'landing', // landing | crew
+  tab: 'create',
+  name: '',
+  crewNameInput: '',
+  codeInput: '',
+  errorMsg: '',
+  crew: null,
+  showHistory: false,
+};
+
+let pollTimer = null;
+
+function esc(s) {
+  const d = document.createElement('div');
+  d.textContent = s;
+  return d.innerHTML;
+}
+
+function genCode() {
+  const letters = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
+  let c = '';
+  for (let i = 0; i < 4; i++) c += letters[Math.floor(Math.random() * letters.length)];
+  return c;
+}
+
+async function saveCrew(crew) {
+  await fetch('/api/lunchvotes/storage/' + encodeURIComponent('crew:' + crew.code), {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ value: JSON.stringify(crew) }),
+  });
+}
+
+async function loadCrew(code) {
+  try {
+    const res = await fetch('/api/lunchvotes/storage/' + encodeURIComponent('crew:' + code));
+    if (!res.ok) return null;
+    const data = await res.json();
+    return data.value ? JSON.parse(data.value) : null;
+  } catch (e) {
+    return null;
+  }
+}
+
+function render() {
+  state.screen === 'landing' ? renderLanding() : renderCrew();
+}
+
+function renderLanding() {
+  app.innerHTML = `
+    <div class="title">Order Up</div>
+    <div class="subtitle">Group Lunch Voting</div>
+    <hr class="dashed" />
+
+    <label for="nameInput">Your name (for the tab)</label>
+    <input type="text" id="nameInput" placeholder="e.g. Jordan" maxlength="24" value="${esc(state.name)}" />
+
+    <div class="tab-switch">
+      <button id="tabCreate" class="${state.tab === 'create' ? 'active' : ''}">Start a Crew</button>
+      <button id="tabJoin" class="${state.tab === 'join' ? 'active' : ''}">Join a Crew</button>
+    </div>
+
+    ${state.tab === 'create' ? `
+      <label for="crewNameInput">Crew name</label>
+      <input type="text" id="crewNameInput" placeholder="e.g. Marketing Team" maxlength="30" value="${esc(state.crewNameInput)}" />
+      <button id="createBtn">Create Crew</button>
+      <div class="empty" style="margin-top:12px">Your crew gets one permanent code —<br/>reuse it every time you vote on lunch.</div>
+    ` : `
+      <label for="codeInput">Crew code</label>
+      <input type="text" id="codeInput" placeholder="e.g. FRYS" maxlength="4" style="text-transform:uppercase" value="${esc(state.codeInput)}" />
+      <button id="joinBtn">Join Crew</button>
+    `}
+    ${state.errorMsg ? `<div class="error" style="margin-top:12px">${esc(state.errorMsg)}</div>` : ''}
+  `;
+
+  document.getElementById('nameInput').oninput = (e) => state.name = e.target.value;
+  document.getElementById('tabCreate').onclick = () => { state.tab = 'create'; state.errorMsg = ''; render(); };
+  document.getElementById('tabJoin').onclick = () => { state.tab = 'join'; state.errorMsg = ''; render(); };
+
+  if (state.tab === 'create') {
+    document.getElementById('crewNameInput').oninput = (e) => state.crewNameInput = e.target.value;
+    document.getElementById('createBtn').onclick = handleCreateCrew;
+  } else {
+    document.getElementById('codeInput').oninput = (e) => state.codeInput = e.target.value.toUpperCase();
+    document.getElementById('joinBtn').onclick = handleJoinCrew;
+  }
+}
+
+async function handleCreateCrew() {
+  if (!state.name.trim()) { state.errorMsg = 'Enter your name first.'; render(); return; }
+  if (!state.crewNameInput.trim()) { state.errorMsg = 'Give your crew a name.'; render(); return; }
+  const code = genCode();
+  const crew = {
+    code,
+    name: state.crewNameInput.trim(),
+    createdBy: state.name.trim(),
+    createdAt: Date.now(),
+    currentOrder: null,
+    history: [],
+  };
+  await saveCrew(crew);
+  state.crew = crew;
+  state.screen = 'crew';
+  state.errorMsg = '';
+  render();
+  startPolling();
+}
+
+async function handleJoinCrew() {
+  if (!state.name.trim()) { state.errorMsg = 'Enter your name first.'; render(); return; }
+  if (state.codeInput.trim().length !== 4) { state.errorMsg = 'Crew codes are 4 letters.'; render(); return; }
+  const crew = await loadCrew(state.codeInput.trim());
+  if (!crew) { state.errorMsg = "Can't find that crew. Check the code."; render(); return; }
+  state.crew = crew;
+  state.screen = 'crew';
+  state.errorMsg = '';
+  render();
+  startPolling();
+}
+
+function isTypingInField() {
+  const active = document.activeElement;
+  return active && (active.tagName === 'INPUT') && active.id === 'optInput' && active.value.length > 0;
+}
+
+function startPolling() {
+  if (pollTimer) clearInterval(pollTimer);
+  pollTimer = setInterval(async () => {
+    if (state.screen !== 'crew' || !state.crew) return;
+    const fresh = await loadCrew(state.crew.code);
+    if (!fresh) return;
+    state.crew = fresh;
+    // Don't blow away the option field while someone is mid-sentence.
+    if (isTypingInField()) return;
+    renderCrew();
+  }, 2500);
+}
+
+function countVotes(order, optionId) {
+  return Object.values(order.votes).filter(v => v === optionId).length;
+}
+
+function renderCrew() {
+  const crew = state.crew;
+  const order = crew.currentOrder;
+
+  app.innerHTML = `
+    <div class="crew-name">${esc(crew.name)}</div>
+    <div class="code-display">${esc(crew.code)}</div>
+    <div class="code-caption">crew code · share to invite</div>
+    <button class="copy-code" id="copyBtn">copy code</button>
+    <hr class="dashed" />
+    <div id="orderArea"></div>
+    <button class="history-toggle" id="historyToggle">${state.showHistory ? 'hide' : 'show'} past orders (${crew.history.length})</button>
+    <div id="historyArea"></div>
+    <div class="you-line">you're <b>${esc(state.name.trim())}</b> at <b>${esc(crew.name)}</b> · <a href="#" id="leaveLink">leave crew</a></div>
+  `;
+
+  document.getElementById('copyBtn').onclick = () => {
+    navigator.clipboard?.writeText(crew.code);
+    const btn = document.getElementById('copyBtn');
+    btn.textContent = 'copied!';
+    setTimeout(() => { btn.textContent = 'copy code'; }, 1200);
+  };
+
+  document.getElementById('historyToggle').onclick = () => { state.showHistory = !state.showHistory; renderCrew(); };
+  document.getElementById('leaveLink').onclick = (e) => {
+    e.preventDefault();
+    if (pollTimer) clearInterval(pollTimer);
+    state.screen = 'landing';
+    state.crew = null;
+    state.codeInput = '';
+    render();
+  };
+
+  renderOrderArea();
+  renderHistoryArea();
+}
+
+function renderOrderArea() {
+  const crew = state.crew;
+  const order = crew.currentOrder;
+  const area = document.getElementById('orderArea');
+
+  if (!order) {
+    area.innerHTML = `
+      <div class="no-order">
+        <p>No order started yet today.</p>
+        <button id="startOrderBtn">Start Today's Order</button>
+      </div>
+    `;
+    document.getElementById('startOrderBtn').onclick = startNewOrder;
+    return;
+  }
+
+  const myVote = order.votes[state.name.trim()];
+  const totalVotes = Object.keys(order.votes).length;
+  const maxVotes = Math.max(0, ...order.options.map(o => countVotes(order, o.id)));
+  let winner = null;
+  if (order.status === 'closed' && order.options.length) {
+    winner = order.options.reduce((best, o) =>
+      countVotes(order, o.id) > countVotes(order, best.id) ? o : best, order.options[0]);
+  }
+
+  area.innerHTML = `
+    ${winner ? `<div class="stamp">Winner<span class="winner-name">${esc(winner.text)}</span></div>` : ''}
+
+    ${order.options.length === 0 ? `<div class="empty">No options on the ticket yet.<br/>Add the first one below.</div>` : ''}
+    ${order.options.map(o => {
+      const v = countVotes(order, o.id);
+      const pct = maxVotes > 0 ? Math.round((v / maxVotes) * 100) : 0;
+      const voted = myVote === o.id;
+      return `
+        <div class="item">
+          <div class="item-name">
+            ${esc(o.text)}
+            <span class="added-by">added by ${esc(o.addedBy)}</span>
+            <div class="bar-track"><div class="bar-fill" style="width:${pct}%"></div></div>
+          </div>
+          <div class="item-votes"><b>${v}</b> vote${v === 1 ? '' : 's'}</div>
+          ${order.status === 'open' ? `<button class="vote-btn ${voted ? 'voted' : 'ghost'}" data-id="${o.id}">${voted ? '✓ Voted' : 'Vote'}</button>` : ''}
+        </div>
+      `;
+    }).join('')}
+
+    <div class="total-line">
+      <span>${totalVotes} vote${totalVotes === 1 ? '' : 's'} cast</span>
+      <span>${order.status === 'open' ? 'order open' : 'order closed'}</span>
+    </div>
+
+    ${order.status === 'open' ? `
+      <hr class="dashed" />
+      <label for="optInput">Add a lunch option</label>
+      <div class="row">
+        <input type="text" id="optInput" placeholder="e.g. Tony's Tacos" maxlength="40" />
+        <button id="addOptBtn" class="small" style="flex:0 0 auto">Add</button>
+      </div>
+      <button id="closeBtn" class="ghost" ${order.options.length === 0 ? 'disabled' : ''}>Close the Order</button>
+    ` : `
+      <hr class="dashed" />
+      <div class="row">
+        <button id="reopenBtn" class="ghost">Reopen</button>
+        <button id="newOrderBtn">Start New Order</button>
+      </div>
+    `}
+  `;
+
+  document.querySelectorAll('.vote-btn').forEach(btn => {
+    btn.onclick = () => castVote(btn.getAttribute('data-id'));
+  });
+
+  const addBtn = document.getElementById('addOptBtn');
+  if (addBtn) addBtn.onclick = addOption;
+  const optInput = document.getElementById('optInput');
+  if (optInput) optInput.onkeydown = (e) => { if (e.key === 'Enter') addOption(); };
+
+  const closeBtn = document.getElementById('closeBtn');
+  if (closeBtn) closeBtn.onclick = () => setOrderStatus('closed');
+  const reopenBtn = document.getElementById('reopenBtn');
+  if (reopenBtn) reopenBtn.onclick = () => setOrderStatus('open');
+  const newOrderBtn = document.getElementById('newOrderBtn');
+  if (newOrderBtn) newOrderBtn.onclick = startNewOrder;
+}
+
+function renderHistoryArea() {
+  const area = document.getElementById('historyArea');
+  if (!state.showHistory) { area.innerHTML = ''; return; }
+  const crew = state.crew;
+  if (crew.history.length === 0) {
+    area.innerHTML = `<div class="empty">No past orders yet.</div>`;
+    return;
+  }
+  area.innerHTML = `
+    <div class="history-list">
+      ${crew.history.slice().reverse().map(h => `
+        <div class="history-item">
+          <span>${new Date(h.closedAt).toLocaleDateString()}</span>
+          <b>${esc(h.winnerText)}</b>
+        </div>
+      `).join('')}
+    </div>
+  `;
+}
+
+async function startNewOrder() {
+  const crew = await loadCrew(state.crew.code) || state.crew;
+  // archive the previous order if it had options
+  if (crew.currentOrder && crew.currentOrder.options.length) {
+    const prev = crew.currentOrder;
+    const maxV = Math.max(0, ...prev.options.map(o => countVotes(prev, o.id)));
+    const winner = prev.options.find(o => countVotes(prev, o.id) === maxV) || prev.options[0];
+    crew.history.push({
+      id: prev.id,
+      winnerText: winner ? winner.text : '—',
+      voteCount: maxV,
+      closedAt: Date.now(),
+    });
+    if (crew.history.length > 15) crew.history = crew.history.slice(-15);
+  }
+  crew.currentOrder = {
+    id: 'ord' + Date.now(),
+    options: [],
+    votes: {},
+    status: 'open',
+    startedBy: state.name.trim(),
+    startedAt: Date.now(),
+  };
+  await saveCrew(crew);
+  state.crew = crew;
+  renderCrew();
+}
+
+async function addOption() {
+  const input = document.getElementById('optInput');
+  const text = input.value.trim();
+  if (!text) return;
+  const crew = await loadCrew(state.crew.code) || state.crew;
+  crew.currentOrder.options.push({ id: 'o' + Date.now() + Math.floor(Math.random()*1000), text, addedBy: state.name.trim() });
+  await saveCrew(crew);
+  state.crew = crew;
+  renderCrew();
+}
+
+async function castVote(optionId) {
+  const crew = await loadCrew(state.crew.code) || state.crew;
+  const voter = state.name.trim();
+  if (crew.currentOrder.votes[voter] === optionId) {
+    delete crew.currentOrder.votes[voter];
+  } else {
+    crew.currentOrder.votes[voter] = optionId;
+  }
+  await saveCrew(crew);
+  state.crew = crew;
+  renderCrew();
+}
+
+async function setOrderStatus(status) {
+  const crew = await loadCrew(state.crew.code) || state.crew;
+  crew.currentOrder.status = status;
+  await saveCrew(crew);
+  state.crew = crew;
+  renderCrew();
+}
+
+render();
+
+// --- contact modal ---
+const modalRoot = document.getElementById('modalRoot');
+let contactOpenedAt = null;
+
+function openContactModal() {
+  contactOpenedAt = Date.now();
+  modalRoot.innerHTML = `
+    <div class="modal-overlay" id="modalOverlay">
+      <div class="modal-card">
+        <button class="modal-close" id="modalCloseBtn">&times;</button>
+        <div class="modal-title">Get in Touch</div>
+        <div class="modal-sub">Questions, feedback, or advertising inquiries.</div>
+        <form id="contactForm">
+          <label for="cName">Name</label>
+          <input type="text" id="cName" name="name" maxlength="60" required />
+          <label for="cEmail">Email</label>
+          <input type="text" id="cEmail" name="email" maxlength="100" required />
+          <label for="cMessage">Message</label>
+          <textarea id="cMessage" name="message" maxlength="2000" required></textarea>
+          <!-- honeypot: hidden from real users via CSS, bots often fill every field -->
+          <input type="text" class="hp-field" id="cWebsite" name="website" tabindex="-1" autocomplete="off" />
+          <button type="submit" id="contactSubmitBtn">Send Message</button>
+          <div class="form-status" id="contactStatus"></div>
+        </form>
+      </div>
+    </div>
+  `;
+  document.getElementById('modalCloseBtn').onclick = closeContactModal;
+  document.getElementById('modalOverlay').onclick = (e) => {
+    if (e.target.id === 'modalOverlay') closeContactModal();
+  };
+  document.getElementById('contactForm').onsubmit = handleContactSubmit;
+}
+
+function closeContactModal() {
+  modalRoot.innerHTML = '';
+}
+
+async function handleContactSubmit(e) {
+  e.preventDefault();
+  const statusEl = document.getElementById('contactStatus');
+  const submitBtn = document.getElementById('contactSubmitBtn');
+  const payload = {
+    name: document.getElementById('cName').value.trim(),
+    email: document.getElementById('cEmail').value.trim(),
+    message: document.getElementById('cMessage').value.trim(),
+    website: document.getElementById('cWebsite').value, // honeypot
+    formLoadedAt: contactOpenedAt,
+  };
+
+  submitBtn.disabled = true;
+  statusEl.textContent = '';
+  statusEl.className = 'form-status';
+
+  try {
+    const res = await fetch('/api/lunchvotes/contact', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+    const data = await res.json();
+    if (res.ok) {
+      statusEl.textContent = "Sent! We'll get back to you soon.";
+      statusEl.className = 'form-status success';
+      document.getElementById('contactForm').reset();
+      setTimeout(closeContactModal, 1800);
+    } else {
+      statusEl.textContent = data.error || 'Something went wrong. Please try again.';
+      statusEl.className = 'form-status error';
+      submitBtn.disabled = false;
+    }
+  } catch (err) {
+    statusEl.textContent = 'Network error. Please try again.';
+    statusEl.className = 'form-status error';
+    submitBtn.disabled = false;
+  }
+}
+
+document.getElementById('contactFooterBtn').onclick = openContactModal;
+
+// Auto-open the contact modal if arriving via ?contact=1 (e.g. from the advertise page)
+if (new URLSearchParams(window.location.search).get('contact') === '1') {
+  openContactModal();
+}
+</script>
+</body>
+</html>
+
