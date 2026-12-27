@@ -20,6 +20,32 @@ describe("KiviCo hub landing", () => {
     assert.match(site, /Vectorizing & Tracing Tool/);
     assert.match(site, /LunchVotes/);
   });
+
+  it("renders the Consulting section, service areas, and contact link", async () => {
+    const landing = await readFile(path.join(root, "src/app/page.tsx"), "utf8");
+    const site = await readFile(path.join(root, "config/site.ts"), "utf8");
+    const header = await readFile(
+      path.join(root, "src/components/SiteHeader.tsx"),
+      "utf8",
+    );
+    const footer = await readFile(
+      path.join(root, "src/components/SiteFooter.tsx"),
+      "utf8",
+    );
+
+    assert.match(landing, /id="consulting"/);
+    assert.match(landing, /site\.consulting/);
+    assert.match(site, /AI Workflows & Automation/);
+    assert.match(site, /AppleScript & Mac Automation/);
+    assert.match(site, /E-Commerce & Storefront Ops/);
+    assert.match(site, /Custom Tools & Integrations/);
+    assert.match(
+      site,
+      /mailto:hello@kivimagi\.com\?subject=Consulting%20Inquiry/,
+    );
+    assert.match(header, /href="\/#consulting"/);
+    assert.match(footer, /href="\/#consulting"/);
+  });
 });
 
 describe("vectorize route", () => {

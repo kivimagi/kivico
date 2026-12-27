@@ -11,6 +11,8 @@ export function SiteFooter() {
           <Link href="/vectorize">Vectorize</Link>
           {" · "}
           <Link href="/lunchvotes">LunchVotes</Link>
+          {" · "}
+          <Link href="/#consulting">Consulting</Link>
         </p>
         <p>{site.supportEmail}</p>
       </div>

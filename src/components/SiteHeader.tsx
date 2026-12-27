@@ -18,6 +18,7 @@ export async function SiteHeader() {
         <nav className="nav">
           <Link href="/vectorize">Vectorize</Link>
           <Link href="/lunchvotes">LunchVotes</Link>
+          <Link href="/#consulting">Consulting</Link>
           {showAdmin ? <Link href="/admin">Admin</Link> : null}
           {user ? (
             <>

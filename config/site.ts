@@ -32,6 +32,34 @@ export const site = {
     ],
   },
 
+  consulting: {
+    eyebrow: "KiviCo Consulting",
+    title: "Hands-on help for real work",
+    body: "Practical technical help for small businesses and teams that want to automate the work in front of them, without extra platforms or process bloat.",
+    cta: "Get in touch",
+    emailCta: "Email hello@kivimagi.com",
+    inquireHref: "mailto:hello@kivimagi.com?subject=Consulting%20Inquiry",
+    note: "Projects can be scoped as a quick fix or as ongoing consulting.",
+    services: [
+      {
+        title: "AI Workflows & Automation",
+        body: "Practical AI assistants, custom prompts and agents, and automated workflows wired into the tools you already use.",
+      },
+      {
+        title: "AppleScript & Mac Automation",
+        body: "Desktop and production scripting for macOS, file pipelines, print and prepress automation, and repetitive Mac tasks.",
+      },
+      {
+        title: "E-Commerce & Storefront Ops",
+        body: "Storefront optimization, shipping and fulfillment integrations, pricing automation, and API connections.",
+      },
+      {
+        title: "Custom Tools & Integrations",
+        body: "Focused internal web apps, calculators, and glue code built around how your business actually runs.",
+      },
+    ],
+  },
+
   pricing: {
     perGraphicCents: 900,
     currency: "usd",
