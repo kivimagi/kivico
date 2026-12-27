@@ -37,6 +37,7 @@ Set these environment variables:
 - `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` — Google OAuth web client.
 - `STRIPE_SECRET_KEY` and `STRIPE_WEBHOOK_SECRET` — live Stripe Checkout.
 - `DATA_DIR` — `/var/data` on Render.
+- `BREVO_API_KEY` — Brevo API key for the LunchVotes contact form at `/lunchvotes`.
 
 Google authorized redirect URI for the live domain:
 
@@ -55,3 +56,7 @@ For local preview, also add `http://127.0.0.1:3000/api/auth/google/callback` and
 ## What the engine does
 
 Uploads are decoded with Sharp, optionally background-cleaned, then traced with VTracer into real SVG `<path>` elements. PDF, EPS, and PNG files are generated from those paths.
+
+## LunchVotes
+
+Group lunch voting lives at [`/lunchvotes`](https://kivimagi.com/lunchvotes) on the same Render service. Advertise details are at `/lunchvotes/advertise`. Crew data is stored at `DATA_DIR/lunchvotes/storage.json`, separate from the KiviCo SQLite database and job files.

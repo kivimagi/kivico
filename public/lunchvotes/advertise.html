@@ -1,0 +1,128 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Advertise on Order Up</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Special+Elite&family=JetBrains+Mono:wght@400;500;700&display=swap');
+
+:root {
+  --paper: #FAF7F0;
+  --ink: #1E1B16;
+  --ink-soft: #6B6459;
+  --diner-red: #B3312C;
+  --mustard: #D69E44;
+  --line: #D8D0BF;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--ink);
+  font-family: 'JetBrains Mono', monospace;
+  color: var(--ink);
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 48px 16px;
+}
+.wrap { width: 100%; max-width: 460px; }
+.receipt {
+  background: var(--paper);
+  padding: 34px 28px 40px;
+  box-shadow: 0 20px 40px rgba(0,0,0,0.35);
+}
+h1 {
+  font-family: 'Special Elite', monospace;
+  font-size: 26px;
+  text-align: center;
+  margin: 0 0 4px;
+}
+.sub {
+  text-align: center;
+  font-size: 11px;
+  color: var(--ink-soft);
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  margin-bottom: 22px;
+}
+hr {
+  border: none;
+  border-top: 2px dashed var(--line);
+  margin: 20px 0;
+}
+p { font-size: 14px; line-height: 1.6; margin: 0 0 14px; }
+h2 {
+  font-family: 'Special Elite', monospace;
+  font-size: 16px;
+  margin: 22px 0 10px;
+}
+.tier {
+  border: 1px dotted var(--line);
+  padding: 14px 16px;
+  margin-bottom: 12px;
+}
+.tier-name { font-weight: 700; font-size: 13px; text-transform: uppercase; letter-spacing: 1px; }
+.tier-desc { font-size: 12px; color: var(--ink-soft); margin-top: 4px; line-height: 1.5; }
+a.cta {
+  display: block;
+  text-align: center;
+  text-decoration: none;
+  font-weight: 700;
+  font-size: 13px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  padding: 14px 16px;
+  border: 2px solid var(--ink);
+  background: var(--ink);
+  color: var(--paper);
+  margin-top: 24px;
+}
+a.cta:hover { background: var(--diner-red); border-color: var(--diner-red); }
+.back {
+  display: block;
+  text-align: center;
+  margin-top: 16px;
+  font-size: 11px;
+  color: var(--ink-soft);
+  text-decoration: underline;
+}
+.back:hover { color: var(--diner-red); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="receipt">
+    <h1>Advertise on Order Up</h1>
+    <div class="sub">Reach people mid-decision, at lunchtime</div>
+    <hr />
+    <p>
+      Every visitor here is doing one specific thing: deciding where a group
+      is eating, right now. That's a highly engaged, high-intent moment —
+      not passive scrolling. Restaurants, delivery services, and local
+      businesses get placed directly in front of that decision.
+    </p>
+
+    <h2>Options</h2>
+    <div class="tier">
+      <div class="tier-name">Sponsored Pin</div>
+      <div class="tier-desc">Your restaurant appears as a suggested option on lunch tickets in your area — the highest-intent placement we offer.</div>
+    </div>
+    <div class="tier">
+      <div class="tier-name">Banner Placement</div>
+      <div class="tier-desc">A featured spot in the app's header or footer banner, seen by every crew during voting.</div>
+    </div>
+    <div class="tier">
+      <div class="tier-name">Custom / Bulk</div>
+      <div class="tier-desc">Running a chain, a delivery platform, or want something specific? Let's talk about what fits.</div>
+    </div>
+
+    <a class="cta" href="/lunchvotes?contact=1">Get in Touch</a>
+    <a class="back" href="/lunchvotes">&larr; Back to Order Up</a>
+  </div>
+</div>
+</body>
+</html>
+
