@@ -2,7 +2,7 @@
 
 Practical tools and services for [kivimagi.com](https://kivimagi.com).
 
-The home page is a KiviCo hub. Instant vectorizing lives at [`/vectorize`](https://kivimagi.com/vectorize): customers upload a raster graphic, preview traced vector paths, pay a flat $9, and download SVG, PDF, EPS, and high-res PNG. LunchVotes lives at [`/lunchvotes`](https://kivimagi.com/lunchvotes).
+The home page is a KiviCo hub. Instant vectorizing lives at [`/vectorize`](https://kivimagi.com/vectorize): customers upload a raster graphic, preview traced vector paths, pay a flat $9, and download SVG, PDF, EPS, and high-res PNG. LunchVotes lives at [`/lunchvotes`](https://kivimagi.com/lunchvotes). Consulting inquiries go to [`/#consulting`](https://kivimagi.com/#consulting).
 
 ## Edit copy and pricing
 

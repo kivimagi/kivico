@@ -41,6 +41,33 @@ export default async function HomePage({
           <p className="hub-soon">{site.hub.comingSoon}</p>
         </div>
       </section>
+
+      <section className="section consulting-section" id="consulting">
+        <div className="wrap">
+          <div className="section-head">
+            <p className="eyebrow">{site.consulting.eyebrow}</p>
+            <h2>{site.consulting.title}</h2>
+            <p className="lede">{site.consulting.body}</p>
+          </div>
+          <div className="consulting-grid">
+            {site.consulting.services.map((service) => (
+              <article className="consulting-card" key={service.title}>
+                <h3>{service.title}</h3>
+                <p>{service.body}</p>
+              </article>
+            ))}
+          </div>
+          <div className="hero-actions consulting-cta">
+            <a href={site.consulting.inquireHref} className="btn btn-accent">
+              {site.consulting.cta}
+            </a>
+            <a href={site.consulting.inquireHref} className="btn btn-ghost">
+              {site.consulting.emailCta}
+            </a>
+          </div>
+          <p className="consulting-note">{site.consulting.note}</p>
+        </div>
+      </section>
     </main>
   );
 }
