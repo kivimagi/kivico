@@ -133,7 +133,7 @@ export async function startGoogleLogin(request: Request): Promise<string> {
       verifier,
       nonce,
       redirectUri,
-      "/dashboard",
+      "/vectorize",
       new Date(Date.now() + STATE_TTL_MS).toISOString(),
     ],
   );

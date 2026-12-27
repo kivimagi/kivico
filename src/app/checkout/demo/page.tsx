@@ -10,7 +10,7 @@ export default async function DemoCheckoutPage({
 }) {
   const user = await getSessionUser();
   if (!user) redirect("/login");
-  if (!demoCheckoutAllowed()) redirect("/dashboard");
+  if (!demoCheckoutAllowed()) redirect("/vectorize");
   const { job } = await searchParams;
   return (
     <main className="auth-shell">

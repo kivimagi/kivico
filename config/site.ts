@@ -6,8 +6,31 @@ export const site = {
   brand: "KiviCo",
   domain: "kivimagi.com",
   publishedOrigin: "https://kivico.apps.grok.bot",
-  tagline: "Instant vector files from any raster graphic.",
+  tagline: "Practical tools and services from KiviCo.",
   supportEmail: "hello@kivimagi.com",
+
+  hub: {
+    eyebrow: "KiviCo · kivimagi.com",
+    title: "Practical tools, ready when you are",
+    body: "KiviCo is a hub of focused tools and services. Start with instant vectorizing for production artwork, or open LunchVotes when the crew needs to pick lunch.",
+    comingSoon: "More KiviCo tools are on the way.",
+    services: [
+      {
+        eyebrow: "Studio tool",
+        title: "Vectorizing & Tracing Tool",
+        body: "Convert raster logos and artwork into clean, scalable vector files (SVG, PDF, EPS, high-res PNG) in seconds, with instant outline preview and flat-rate pricing.",
+        href: "/vectorize",
+        cta: "Open the tracing tool",
+      },
+      {
+        eyebrow: "Crew tool",
+        title: "LunchVotes",
+        body: "Fast, no-signup crew voting (Order Up) to pick where the team is eating for lunch.",
+        href: "/lunchvotes",
+        cta: "Open LunchVotes",
+      },
+    ],
+  },
 
   pricing: {
     perGraphicCents: 900,
@@ -53,7 +76,7 @@ export const site = {
       {
         n: "03",
         title: "Pay $9 and download",
-        body: "Unlock SVG, PDF, EPS, and high-res transparent PNG. Re-download any past graphic from your portal.",
+        body: "Unlock SVG, PDF, EPS, and high-res transparent PNG. Re-download any past graphic from the tracing tool.",
       },
     ],
     usesTitle: "Built for production artwork",
@@ -76,7 +99,7 @@ export const site = {
       "SVG, PDF, EPS, and high-res transparent PNG",
       "Full color, limited color, or black and white",
       "Optional background removal",
-      "Portal history with re-download anytime",
+      "Order history with re-download anytime",
     ],
     faqTitle: "FAQ",
     faqs: [
@@ -86,7 +109,7 @@ export const site = {
       },
       {
         q: "How fast is delivery?",
-        a: "Tracing starts as soon as you upload. After the $9 payment, downloads unlock immediately in your portal.",
+        a: "Tracing starts as soon as you upload. After the $9 payment, downloads unlock immediately in the tracing tool.",
       },
       {
         q: "Are the files real vectors?",
@@ -102,18 +125,18 @@ export const site = {
       },
       {
         q: "What about bulk orders?",
-        a: "Vectorize one graphic at a time in the portal. Each finished file stays in your order history for re-download.",
+        a: "Vectorize one graphic at a time in the tracing tool. Each finished file stays in your order history for re-download.",
       },
     ],
     comingSoonTitle: "More KiviCo services coming soon",
     comingSoonBody:
-      "Vectorizing is the first KiviCo studio tool. Color cleanup, cut-file prep, and production templates are next.",
+      "Vectorizing and LunchVotes are live. Color cleanup, cut-file prep, and production templates are next.",
     comingSoonItems: [
       { title: "Color cleanup", body: "Palette lock and spot-color prep for print." },
       { title: "Cut-file prep", body: "Weed-ready vinyl and plotter paths." },
       { title: "Production kits", body: "Sized exports for shops and promo vendors." },
     ],
-    footerNote: "KiviCo · kivimagi.com · Instant vectorizing software",
+    footerNote: "KiviCo · kivimagi.com · Practical tools and services",
   },
 } as const;
 

@@ -1,8 +1,8 @@
 # KiviCo
 
-Instant self-serve vectorizing for [kivimagi.com](https://kivimagi.com).
+Practical tools and services for [kivimagi.com](https://kivimagi.com).
 
-Customers upload a raster graphic, preview traced vector paths, pay a flat $9, and download SVG, PDF, EPS, and high-res PNG.
+The home page is a KiviCo hub. Instant vectorizing lives at [`/vectorize`](https://kivimagi.com/vectorize): customers upload a raster graphic, preview traced vector paths, pay a flat $9, and download SVG, PDF, EPS, and high-res PNG. LunchVotes lives at [`/lunchvotes`](https://kivimagi.com/lunchvotes).
 
 ## Edit copy and pricing
 
@@ -23,7 +23,7 @@ Local preview uses demo checkout when `STRIPE_SECRET_KEY` is unset. After publis
 
 After publish on Grok Build, `/admin` opens for the signed-in app owner. A signed-in customer whose email is listed in `ADMIN_EMAILS` can also open `/admin`. Customer signup never grants admin access by itself.
 
-Admins can inspect any job in `/admin`, including unpaid traces, and download SVG, PDF, EPS, and PNG. Signed-in admins can also trace graphics in the portal and download those formats in Admin Test Mode without Stripe checkout. Regular customers still pay before raw files unlock.
+Admins can inspect any job in `/admin`, including unpaid traces, and download SVG, PDF, EPS, and PNG. Signed-in admins can also trace graphics in the vectorizing tool at `/vectorize` and download those formats in Admin Test Mode without Stripe checkout. Regular customers still pay before raw files unlock. `/dashboard` redirects to `/vectorize` so older portal links keep working.
 
 ## Render
 

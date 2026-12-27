@@ -16,8 +16,8 @@ const display = Syne({
 });
 
 export const metadata: Metadata = {
-  title: `${site.brand} · Instant Vectorizing`,
-  description: site.copy.heroBody,
+  title: `${site.brand} · Tools and services`,
+  description: site.hub.body,
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

@@ -16,18 +16,17 @@ export async function SiteHeader() {
           {site.brand}
         </Link>
         <nav className="nav">
-          <Link href="/#how">How it works</Link>
-          <Link href="/#pricing">Pricing</Link>
+          <Link href="/vectorize">Vectorize</Link>
+          <Link href="/lunchvotes">LunchVotes</Link>
           {showAdmin ? <Link href="/admin">Admin</Link> : null}
           {user ? (
             <>
-              <Link href="/dashboard">Portal</Link>
               <LogoutButton />
             </>
           ) : (
             <>
               <Link href="/login">Log in</Link>
-              <Link href="/signup" className="btn">
+              <Link href="/vectorize" className="btn">
                 Start vectorizing
               </Link>
             </>

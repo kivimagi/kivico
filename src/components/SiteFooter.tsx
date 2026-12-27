@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { site } from "@config/site";
 
 export function SiteFooter() {
@@ -7,7 +8,9 @@ export function SiteFooter() {
         <p>
           {site.copy.footerNote}
           {" · "}
-          <a href="/lunchvotes">LunchVotes</a>
+          <Link href="/vectorize">Vectorize</Link>
+          {" · "}
+          <Link href="/lunchvotes">LunchVotes</Link>
         </p>
         <p>{site.supportEmail}</p>
       </div>

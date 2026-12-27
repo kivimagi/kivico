@@ -24,7 +24,7 @@ export async function GET(request: Request) {
   }
   try {
     await finishGoogleLogin(request);
-    return redirectTo("/dashboard");
+    return redirectTo("/vectorize");
   } catch (error) {
     await clearOauthCookie();
     const code = error instanceof GoogleAuthError ? error.code : "invalid";

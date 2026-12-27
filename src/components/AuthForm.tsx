@@ -38,7 +38,7 @@ export function AuthForm({
       setError(data.error ?? "Could not continue.");
       return;
     }
-    window.location.href = "/dashboard";
+    window.location.href = "/vectorize";
   }
 
   async function demo(role: "customer" | "admin") {
@@ -55,7 +55,7 @@ export function AuthForm({
       setError(data.error ?? "Demo sign-in failed.");
       return;
     }
-    window.location.href = role === "admin" ? "/admin" : "/dashboard";
+    window.location.href = role === "admin" ? "/admin" : "/vectorize";
   }
 
   return (
@@ -67,7 +67,7 @@ export function AuthForm({
       <p className="muted">
         {mode === "signup"
           ? "Register to upload artwork, preview traced paths, and download files after payment."
-          : "Sign in to your vectorizing portal."}
+          : "Sign in to the vectorizing and tracing tool."}
       </p>
       <div className="google-auth">
         {googleEnabled ? (
