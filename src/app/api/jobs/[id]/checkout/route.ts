@@ -7,6 +7,7 @@ import {
   demoCheckoutAllowed,
   stripeConfigured,
 } from "@/lib/stripe";
+import { jobVectorizePath } from "@/lib/vectorize-routes";
 
 export async function POST(
   request: Request,
@@ -20,12 +21,12 @@ export async function POST(
       return jsonError("Job not found.", 404);
     }
     if (job.status === "paid") {
-      return Response.json({ alreadyPaid: true, redirect: `/dashboard?job=${job.id}` });
+      return Response.json({ alreadyPaid: true, redirect: jobVectorizePath(job.id) });
     }
     if (await isAdminActor(request)) {
       return Response.json({
         adminTestMode: true,
-        redirect: `/dashboard?job=${job.id}`,
+        redirect: jobVectorizePath(job.id),
       });
     }
     if (!stripeConfigured()) {

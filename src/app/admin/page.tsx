@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { AdminBoard } from "@/components/AdminBoard";
 import { getSessionUser } from "@/lib/auth";
@@ -6,7 +7,7 @@ import { isAdminActor } from "@/lib/owner-admin";
 export default async function AdminPage() {
   if (!(await isAdminActor())) {
     const user = await getSessionUser();
-    redirect(user ? "/dashboard" : "/login");
+    redirect(user ? "/vectorize" : "/login");
   }
   return (
     <main className="portal-shell">
@@ -18,6 +19,11 @@ export default async function AdminPage() {
           inspect original vs vector paths, switch outline view modes, and download
           production files.
         </p>
+        <div className="hero-actions" style={{ marginBottom: 22 }}>
+          <Link href="/vectorize" className="btn btn-accent">
+            New trace
+          </Link>
+        </div>
         <AdminBoard />
       </div>
     </main>

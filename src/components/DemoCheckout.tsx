@@ -22,7 +22,7 @@ export function DemoCheckout({ jobId }: { jobId: string }) {
       setError(data.error ?? "Demo payment failed.");
       return;
     }
-    window.location.href = `/dashboard?job=${encodeURIComponent(jobId)}`;
+    window.location.href = `/vectorize?job=${encodeURIComponent(jobId)}`;
   }
 
   return (
@@ -39,7 +39,7 @@ export function DemoCheckout({ jobId }: { jobId: string }) {
         <button className="btn btn-accent" type="button" disabled={pending || !jobId} onClick={() => void pay()}>
           {pending ? "Unlocking…" : "Complete demo payment"}
         </button>
-        <Link className="btn btn-ghost" href="/dashboard">
+        <Link className="btn btn-ghost" href={`/vectorize?job=${encodeURIComponent(jobId)}&canceled=1`}>
           Cancel
         </Link>
       </div>

@@ -8,7 +8,7 @@
     "start": "node scripts/start.mjs",
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
-    "test": "node --experimental-strip-types --test src/lib/access.test.ts src/lib/lunchvotes.test.ts"
+    "test": "node --experimental-strip-types --test src/lib/access.test.ts src/lib/lunchvotes.test.ts src/lib/hub.test.ts"
   },
   "dependencies": {
     "@electric-sql/pglite": "^0.6.4",
